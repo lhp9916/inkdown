@@ -1,5 +1,6 @@
 use crate::core::{self, AppData, OutlineItem, SearchResult};
 use serde::Deserialize;
+use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
@@ -42,6 +43,15 @@ pub struct SaveAppDataRequest {
 pub fn open_document(request: OpenRequest) -> Result<String, String> {
     let path = PathBuf::from(&request.path);
     core::read_document(&path)
+}
+
+#[tauri::command]
+pub fn startup_file_path() -> Result<Option<String>, String> {
+    Ok(env::args_os()
+        .skip(1)
+        .map(PathBuf::from)
+        .find(|path| path.is_file())
+        .and_then(|path| path.to_str().map(str::to_string)))
 }
 
 #[tauri::command]

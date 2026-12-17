@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { createEditor } from "./editor";
 import DOMPurify from "dompurify";
 import { marked } from "marked";
@@ -104,14 +105,9 @@ async function search(): Promise<void> {
   renderSearchResults();
 }
 
-async function openDocument(): Promise<void> {
+async function openPath(path: string): Promise<void> {
   try {
-    const selected = await open({
-      multiple: false,
-      filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
-    });
-    if (!selected) return;
-    currentPath = selected;
+    currentPath = path;
     markdown = await invoke<string>("open_document", { path: currentPath });
     editorElement.classList.remove("empty-editor");
     dirty = false;
@@ -143,6 +139,21 @@ async function openDocument(): Promise<void> {
     showNotice(error instanceof Error ? error.message : "打开文件失败，请重试");
   }
 }
+
+async function openDocument(): Promise<void> {
+  const selected = await open({
+    multiple: false,
+    filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+  });
+  if (!selected) return;
+  await openPath(selected);
+}
+
+void getCurrentWebview().onDragDropEvent((event) => {
+  if (event.payload.type !== "drop") return;
+  const path = event.payload.paths.find((item) => /\.(?:md|markdown)$/i.test(item));
+  if (path) void openPath(path);
+});
 
 async function saveDocument(): Promise<void> {
   try {
@@ -196,6 +207,8 @@ async function initialize(): Promise<void> {
   document.documentElement.dataset.theme = appData.theme;
   document.documentElement.style.setProperty("--content-font-size", `${appData.fontSize}px`);
   updateStatus();
+  const startupPath = await invoke<string | null>("startup_file_path");
+  if (startupPath) await openPath(startupPath);
 }
 
 void initialize();
