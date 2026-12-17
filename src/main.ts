@@ -21,6 +21,10 @@ let searchMatches: SearchResult[] = [];
 let activeSearch = 0;
 let appData: AppData = { history: [], bookmarks: [], theme: "light", fontSize: 16 };
 
+function showNotice(message: string): void {
+  window.alert(message);
+}
+
 function updateStatus(): void {
   statusElement.textContent = currentPath
     ? dirty
@@ -90,42 +94,55 @@ async function search(): Promise<void> {
 }
 
 async function openDocument(): Promise<void> {
-  const selected = await open({
-    multiple: false,
-    filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
-  });
-  if (!selected) return;
-  currentPath = selected;
-  markdown = await invoke<string>("open_document", { path: currentPath });
-  dirty = false;
-  await createEditor(editorElement, markdown, (value) => {
-    markdown = value;
-    dirty = true;
-    updateStatus();
-    void renderOutline(value);
-  });
-  const now = Date.now();
-  const filePath = currentPath;
-  appData.history = [
-    { filePath, openedAt: now },
-    ...appData.history.filter((item) => item.filePath !== currentPath),
-  ].slice(0, 20);
-  await persistAppData();
-  await renderOutline(markdown);
-  updateStatus();
-}
-
-async function saveDocument(): Promise<void> {
-  if (!currentPath) {
-    const selected = await save({
+  try {
+    const selected = await open({
+      multiple: false,
       filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
     });
     if (!selected) return;
     currentPath = selected;
+    markdown = await invoke<string>("open_document", { path: currentPath });
+    editorElement.innerHTML = "";
+    dirty = false;
+    await createEditor(editorElement, markdown, (value) => {
+      markdown = value;
+      dirty = true;
+      updateStatus();
+      void renderOutline(value);
+    });
+    const now = Date.now();
+    const filePath = currentPath;
+    appData.history = [
+      { filePath, openedAt: now },
+      ...appData.history.filter((item) => item.filePath !== currentPath),
+    ].slice(0, 20);
+    await persistAppData();
+    await renderOutline(markdown);
+    updateStatus();
+  } catch (error) {
+    currentPath = null;
+    markdown = "";
+    dirty = false;
+    updateStatus();
+    showNotice(error instanceof Error ? error.message : "打开文件失败，请重试");
   }
-  await invoke("save_document", { path: currentPath, content: markdown });
-  dirty = false;
-  updateStatus();
+}
+
+async function saveDocument(): Promise<void> {
+  try {
+    if (!currentPath) {
+      const selected = await save({
+        filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+      });
+      if (!selected) return;
+      currentPath = selected;
+    }
+    await invoke("save_document", { path: currentPath, content: markdown });
+    dirty = false;
+    updateStatus();
+  } catch (error) {
+    showNotice(error instanceof Error ? error.message : "保存文件失败，请重试");
+  }
 }
 
 document.querySelector<HTMLButtonElement>("#open-button")!.addEventListener("click", openDocument);

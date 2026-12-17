@@ -1,7 +1,6 @@
 import { Editor, rootCtx, defaultValueCtx } from "@milkdown/core";
 import { commonmark } from "@milkdown/preset-commonmark";
 import { gfm } from "@milkdown/preset-gfm";
-import { math } from "@milkdown/plugin-math";
 import { prism } from "@milkdown/plugin-prism";
 import { history } from "@milkdown/plugin-history";
 import { listener, listenerCtx } from "@milkdown/plugin-listener";
@@ -27,7 +26,6 @@ export async function createEditor(
     .use(commonmark)
     .use(gfm)
     .use(history)
-    .use(math)
     .use(prism);
 
   editor.use(listener);
