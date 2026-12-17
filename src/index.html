@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inkdown</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="toolbar">
+        <span id="file-title">RS Markdown</span>
+        <div class="toolbar-actions">
+          <button id="open-button" type="button">打开</button>
+          <button id="save-button" type="button">保存</button>
+          <button id="theme-toggle" type="button">主题</button>
+          <button id="font-decrease" type="button">A-</button>
+          <button id="font-increase" type="button">A+</button>
+          <span id="status">未打开文件</span>
+        </div>
+      </header>
+      <main class="workspace">
+        <aside class="sidebar">
+          <section class="panel">
+            <h2>大纲</h2>
+            <div id="outline-items"></div>
+          </section>
+          <section class="panel search-panel">
+            <h2>搜索</h2>
+            <input id="search-input" type="search" placeholder="搜索文档" />
+            <div class="search-controls">
+              <button id="search-previous" type="button">上一个</button>
+              <button id="search-next" type="button">下一个</button>
+            </div>
+            <div id="search-results"></div>
+          </section>
+          <section class="panel compact-panel">
+            <h2>历史</h2>
+            <div id="history-items"></div>
+          </section>
+          <section class="panel compact-panel">
+            <h2>书签</h2>
+            <button id="add-bookmark" type="button">添加当前标题</button>
+            <div id="bookmark-items"></div>
+          </section>
+        </aside>
+        <div id="editor" class="editor"></div>
+      </main>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
