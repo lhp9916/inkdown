@@ -339,6 +339,24 @@ button:hover {
   outline: none;
 }
 
+.editor.read-only {
+  background: var(--background);
+  line-height: 1.75;
+}
+
+.editor.read-only h1,
+.editor.read-only h2,
+.editor.read-only h3 {
+  line-height: 1.35;
+}
+
+.editor.read-only pre {
+  background: var(--surface-muted);
+  border-radius: 10px;
+  overflow-x: auto;
+  padding: 16px 20px;
+}
+
 .editor h1,
 .editor h2,
 .editor h3 {

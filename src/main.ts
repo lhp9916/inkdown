@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { createEditor } from "./editor";
+import DOMPurify from "dompurify";
+import { marked } from "marked";
 import "./panels";
 import type { AppData, OutlineItem, SearchResult } from "./types";
 import "./styles.css";
@@ -23,6 +25,10 @@ let dirty = false;
 let searchMatches: SearchResult[] = [];
 let activeSearch = 0;
 let appData: AppData = { history: [], bookmarks: [], theme: "light", fontSize: 16 };
+
+function renderMarkdownFallback(content: string): void {
+  editorElement.innerHTML = DOMPurify.sanitize(marked.parse(content, { async: false }) as string);
+}
 
 function showNotice(message: string): void {
   window.alert(message);
@@ -107,15 +113,19 @@ async function openDocument(): Promise<void> {
     if (!selected) return;
     currentPath = selected;
     markdown = await invoke<string>("open_document", { path: currentPath });
-    editorElement.innerHTML = "";
     editorElement.classList.remove("empty-editor");
     dirty = false;
-    await createEditor(editorElement, markdown, (value) => {
-      markdown = value;
-      dirty = true;
-      updateStatus();
-      void renderOutline(value);
-    });
+    renderMarkdownFallback(markdown);
+    try {
+      await createEditor(editorElement, markdown, (value) => {
+        markdown = value;
+        dirty = true;
+        updateStatus();
+        void renderOutline(value);
+      });
+    } catch {
+      editorElement.classList.add("read-only");
+    }
     const now = Date.now();
     const filePath = currentPath;
     appData.history = [
