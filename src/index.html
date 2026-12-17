@@ -8,7 +8,14 @@
   <body>
     <div id="app">
       <header class="toolbar">
-        <span id="file-title">RS Markdown</span>
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2c-4.4 0-8 3.6-8 8 0 2.9 1.6 5.5 4 6.9V18a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-1.1c2.4-1.4 4-4 4-6.9 0-4.4-3.6-8-8-8Z" />
+            <path d="M8 15h8M9 18h6" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">Inkdown</span>
+          <span id="file-title">未打开文件</span>
+        </div>
         <div class="toolbar-actions">
           <button id="open-button" type="button">打开</button>
           <button id="save-button" type="button">保存</button>
@@ -20,11 +27,18 @@
       </header>
       <main class="workspace">
         <aside class="sidebar">
-          <section class="panel">
+          <nav class="sidebar-tabs" aria-label="内容面板">
+            <button class="sidebar-tab active" type="button" data-panel="outline">大纲</button>
+            <button class="sidebar-tab" type="button" data-panel="search">搜索</button>
+            <button class="sidebar-tab" type="button" data-panel="history">历史</button>
+            <button class="sidebar-tab" type="button" data-panel="bookmarks">书签</button>
+          </nav>
+          <section class="panel active" data-panel-container="outline">
             <h2>大纲</h2>
             <div id="outline-items"></div>
+            <div class="empty-state">打开文档后，这里会显示标题结构</div>
           </section>
-          <section class="panel search-panel">
+          <section class="panel" data-panel-container="search">
             <h2>搜索</h2>
             <input id="search-input" type="search" placeholder="搜索文档" />
             <div class="search-controls">
@@ -33,17 +47,26 @@
             </div>
             <div id="search-results"></div>
           </section>
-          <section class="panel compact-panel">
+          <section class="panel" data-panel-container="history">
             <h2>历史</h2>
             <div id="history-items"></div>
+            <div class="empty-state">暂无最近打开的文件</div>
           </section>
-          <section class="panel compact-panel">
+          <section class="panel" data-panel-container="bookmarks">
             <h2>书签</h2>
             <button id="add-bookmark" type="button">添加当前标题</button>
             <div id="bookmark-items"></div>
+            <div class="empty-state">暂无书签</div>
           </section>
         </aside>
-        <div id="editor" class="editor"></div>
+        <div id="editor" class="editor empty-editor">
+          <div class="editor-empty-state">
+            <div class="empty-mark">M↓</div>
+            <h1>开始阅读 Markdown</h1>
+            <p>打开本地 <code>.md</code> 文件，使用左侧大纲快速定位内容。</p>
+            <button id="empty-open-button" type="button">打开文档</button>
+          </div>
+        </div>
       </main>
     </div>
     <script type="module" src="./main.ts"></script>

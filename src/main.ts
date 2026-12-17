@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { createEditor } from "./editor";
+import "./panels";
 import type { AppData, OutlineItem, SearchResult } from "./types";
 import "./styles.css";
 
@@ -13,6 +14,8 @@ const searchResults = document.querySelector<HTMLDivElement>("#search-results")!
 const themeToggle = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 const fontIncrease = document.querySelector<HTMLButtonElement>("#font-increase")!;
 const fontDecrease = document.querySelector<HTMLButtonElement>("#font-decrease")!;
+const emptyOpenButton = document.querySelector<HTMLButtonElement>("#empty-open-button")!;
+const editorEmptyState = document.querySelector<HTMLDivElement>(".editor-empty-state")!;
 
 let markdown = "";
 let currentPath: string | null = null;
@@ -33,7 +36,9 @@ function updateStatus(): void {
     : "未打开文件";
   titleElement.textContent = currentPath
     ? `${currentPath.split(/[\\/]/).pop()}${dirty ? " •" : ""}`
-    : "Inkdown";
+    : "未打开文件";
+  emptyOpenButton.disabled = Boolean(currentPath);
+  editorEmptyState.classList.toggle("hidden", Boolean(currentPath));
 }
 
 async function persistAppData(): Promise<void> {
@@ -103,6 +108,7 @@ async function openDocument(): Promise<void> {
     currentPath = selected;
     markdown = await invoke<string>("open_document", { path: currentPath });
     editorElement.innerHTML = "";
+    editorElement.classList.remove("empty-editor");
     dirty = false;
     await createEditor(editorElement, markdown, (value) => {
       markdown = value;
@@ -146,6 +152,8 @@ async function saveDocument(): Promise<void> {
 }
 
 document.querySelector<HTMLButtonElement>("#open-button")!.addEventListener("click", openDocument);
+emptyOpenButton.addEventListener("click", openDocument);
+emptyOpenButton.addEventListener("click", openDocument);
 document.querySelector<HTMLButtonElement>("#save-button")!.addEventListener("click", saveDocument);
 document.addEventListener("keydown", (event) => {
   if (event.ctrlKey && event.key.toLowerCase() === "s") {
