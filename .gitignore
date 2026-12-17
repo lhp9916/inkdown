@@ -4,3 +4,5 @@ dist/
 src-tauri/target/
 *.local
 *.log
+test-document.md
+tools/convert-icon.ps1
