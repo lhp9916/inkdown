@@ -1,48 +1,12 @@
 use crate::core::{self, AppData, OutlineItem, SearchResult};
-use serde::Deserialize;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Manager};
 
-#[derive(Debug, Deserialize)]
-pub struct OpenRequest {
-    pub path: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct SaveRequest {
-    pub path: String,
-    pub content: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct SearchRequest {
-    pub path: String,
-    pub query: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct SearchTextRequest {
-    pub content: String,
-    pub query: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct ResolveAssetRequest {
-    pub document_path: String,
-    pub source: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct SaveAppDataRequest {
-    pub data: AppData,
-}
-
 #[tauri::command]
-pub fn open_document(request: OpenRequest) -> Result<String, String> {
-    let path = PathBuf::from(&request.path);
-    core::read_document(&path)
+pub fn open_document(path: String) -> Result<String, String> {
+    core::read_document(Path::new(&path))
 }
 
 #[tauri::command]
@@ -55,35 +19,35 @@ pub fn startup_file_path() -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
-pub fn save_document(request: SaveRequest) -> Result<(), String> {
-    core::write_document(Path::new(&request.path), &request.content)
+pub fn save_document(path: String, content: String) -> Result<(), String> {
+    core::write_document(Path::new(&path), &content)
 }
 
 #[tauri::command]
-pub fn search_document(request: SearchRequest) -> Result<Vec<SearchResult>, String> {
-    let content = core::read_document(Path::new(&request.path))?;
-    core::search_document(&content, &request.query)
+pub fn search_document(path: String, query: String) -> Result<Vec<SearchResult>, String> {
+    let content = core::read_document(Path::new(&path))?;
+    core::search_document(&content, &query)
 }
 
 #[tauri::command]
-pub fn search_text(request: SearchTextRequest) -> Result<Vec<SearchResult>, String> {
-    core::search_document(&request.content, &request.query)
+pub fn search_text(content: String, query: String) -> Result<Vec<SearchResult>, String> {
+    core::search_document(&content, &query)
 }
 
 #[tauri::command]
-pub fn extract_outline(request: SearchTextRequest) -> Vec<OutlineItem> {
-    core::extract_outline(&request.content)
+pub fn extract_outline(content: String) -> Vec<OutlineItem> {
+    core::extract_outline(&content)
 }
 
 #[tauri::command]
-pub fn resolve_local_asset(request: ResolveAssetRequest) -> Result<String, String> {
-    let document = PathBuf::from(&request.document_path);
+pub fn resolve_local_asset(document_path: String, source: String) -> Result<String, String> {
+    let document = PathBuf::from(&document_path);
     let base = document
         .parent()
         .ok_or_else(|| "无法确定文档目录".to_string())?;
-    let source = request.source.replace('/', "\\");
-    let candidate = if Path::new(&source).is_absolute() {
-        PathBuf::from(&source)
+    let source_path = source.replace('/', "\\");
+    let candidate = if Path::new(&source_path).is_absolute() {
+        PathBuf::from(&source_path)
     } else {
         base.join(source)
     };
@@ -121,10 +85,10 @@ pub fn load_app_data(app: AppHandle) -> Result<AppData, String> {
 }
 
 #[tauri::command]
-pub fn save_app_data(request: SaveAppDataRequest, app: AppHandle) -> Result<(), String> {
+pub fn save_app_data(data: AppData, app: AppHandle) -> Result<(), String> {
     let path = data_path(&app)?;
-    let content = serde_json::to_vec_pretty(&request.data)
-        .map_err(|error| format!("配置序列化失败: {error}"))?;
+    let content =
+        serde_json::to_vec_pretty(&data).map_err(|error| format!("配置序列化失败: {error}"))?;
     fs::write(path, content).map_err(|error| format!("配置写入失败: {error}"))
 }
 
