@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -61,3 +62,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: .
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Inkdown ${{ github.ref_name }}'
+          releaseDraft: false
+          prerelease: false
